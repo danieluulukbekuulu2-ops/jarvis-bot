@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1% Лучше Каждый День</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <span class="logo-icon">🌙</span>
+            <span class="logo-text">1% Лучше</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" data-tab="dashboard" class="active">📊 Главная</a></li>
+            <li><a href="#" data-tab="habits">✅ Привычки</a></li>
+            <li><a href="#" data-tab="books">📚 Книги</a></li>
+            <li><a href="#" data-tab="learning">🧠 Навыки</a></li>
+            <li><a href="#" data-tab="mood">💭 Состояние</a></li>
+            <li><a href="#" data-tab="guide">📖 Руководство</a></li>
+        </ul>
+        <div class="nav-quote">
+            "Самые любимые дела перед Аллахом — постоянные, даже если малые"
+            <span class="quote-source">— Бухари, Муслим</span>
+        </div>
+    </nav>
+
+    <main class="content">
+        <!-- ГЛАВНАЯ -->
+        <section id="tab-dashboard" class="tab-content active">
+            <h1>Ассаляму алейкум! 👋</h1>
+            <p class="subtitle" id="today-date"></p>
+
+            <div class="stats-grid">
+                <div class="stat-card green">
+                    <div class="stat-value" id="stat-score">0%</div>
+                    <div class="stat-label">Прогресс сегодня</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-value" id="stat-streak">0</div>
+                    <div class="stat-label">Дней подряд 🔥</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-value" id="stat-books">0</div>
+                    <div class="stat-label">Книг читаю</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-value" id="stat-skills">0</div>
+                    <div class="stat-label">Навыков учу</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2>Прогресс — последние 30 дней</h2>
+                <canvas id="chart-30d" height="200"></canvas>
+            </div>
+
+            <div class="quick-habits">
+                <h2>Привычки на сегодня</h2>
+                <div id="dashboard-habits"></div>
+            </div>
+        </section>
+
+        <!-- ПРИВЫЧКИ -->
+        <section id="tab-habits" class="tab-content">
+            <div class="tab-header">
+                <h1>✅ Трекер привычек</h1>
+                <div class="date-nav">
+                    <button id="prev-day" class="btn-icon">←</button>
+                    <span id="habits-date"></span>
+                    <button id="next-day" class="btn-icon">→</button>
+                </div>
+            </div>
+            <div class="score-bar-container">
+                <div class="score-bar">
+                    <div class="score-bar-fill" id="score-bar-fill"></div>
+                </div>
+                <span class="score-text" id="score-text">0%</span>
+            </div>
+            <p class="hint-text">Нажми на привычку чтобы отметить ✓ &nbsp;|&nbsp; Нажми ℹ чтобы узнать подробнее</p>
+            <div id="habits-list" class="habits-list"></div>
+        </section>
+
+        <!-- КНИГИ -->
+        <section id="tab-books" class="tab-content">
+            <div class="tab-header">
+                <h1>📚 Трекер чтения</h1>
+                <button class="btn-primary" onclick="showAddBook()">+ Добавить книгу</button>
+            </div>
+            <div id="add-book-form" class="form-card hidden">
+                <input type="text" id="book-title" placeholder="Название книги" class="input">
+                <input type="text" id="book-author" placeholder="Автор" class="input">
+                <input type="number" id="book-pages" placeholder="Всего страниц" class="input">
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="addBook()">Сохранить</button>
+                    <button class="btn-secondary" onclick="hideAddBook()">Отмена</button>
+                </div>
+            </div>
+            <div id="books-list" class="books-grid"></div>
+        </section>
+
+        <!-- НАВЫКИ -->
+        <section id="tab-learning" class="tab-content">
+            <div class="tab-header">
+                <h1>🧠 Обучение навыкам</h1>
+                <button class="btn-primary" onclick="showAddSkill()">+ Добавить навык</button>
+            </div>
+            <div id="add-skill-form" class="form-card hidden">
+                <input type="text" id="skill-name" placeholder="Навык (напр. Python, Английский)" class="input">
+                <input type="text" id="skill-category" placeholder="Категория" class="input">
+                <input type="number" id="skill-target" placeholder="Цель в часах (по умолчанию 100)" class="input">
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="addSkill()">Сохранить</button>
+                    <button class="btn-secondary" onclick="hideAddSkill()">Отмена</button>
+                </div>
+            </div>
+            <div id="learning-list" class="learning-grid"></div>
+        </section>
+
+        <!-- СОСТОЯНИЕ -->
+        <section id="tab-mood" class="tab-content">
+            <h1>💭 Настроение и энергия</h1>
+            <p class="subtitle" id="mood-date-label"></p>
+            <div class="mood-card">
+                <div class="mood-row">
+                    <label>Настроение</label>
+                    <input type="range" id="mood-slider" min="1" max="10" value="5" class="slider">
+                    <span id="mood-value" class="slider-value">5</span>
+                </div>
+                <div class="mood-row">
+                    <label>Энергия</label>
+                    <input type="range" id="energy-slider" min="1" max="10" value="5" class="slider">
+                    <span id="energy-value" class="slider-value">5</span>
+                </div>
+                <textarea id="mood-gratitude" class="textarea" placeholder="3 вещи за которые я благодарен сегодня..."></textarea>
+                <textarea id="mood-notes" class="textarea" placeholder="Заметки / размышления..."></textarea>
+                <button class="btn-primary" onclick="saveMood()">Сохранить</button>
+            </div>
+        </section>
+    </main>
+
+        <!-- РУКОВОДСТВО -->
+        <section id="tab-guide" class="tab-content">
+            <h1>📖 Руководство</h1>
+            <p class="subtitle">Пошаговые инструкции по каждой привычке. Читай, учись, делай.</p>
+            <input type="text" class="guide-search" id="guide-search" placeholder="Поиск по руководству...">
+            <div id="guide-content"></div>
+        </section>
+
+    <!-- МОДАЛ: Описание привычки -->
+    <div id="habit-modal" class="modal-overlay hidden" onclick="closeModal(event)">
+        <div class="modal">
+            <button class="modal-close" onclick="closeHabitModal()">✕</button>
+            <div class="modal-icon" id="modal-icon"></div>
+            <h2 id="modal-title"></h2>
+            <p class="modal-desc" id="modal-desc"></p>
+            <div class="modal-tip" id="modal-tip"></div>
+            <div id="modal-workout" class="modal-workout hidden">
+                <div class="workout-header">💪 Тренировка на сегодня</div>
+                <div id="workout-text" class="workout-text">Загружаю персональный план...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
