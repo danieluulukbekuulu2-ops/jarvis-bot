@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from aiogram import Bot
 
-from bot.config import OWNER_CHAT_ID, WEB_URL
+from bot.config import OWNER_CHAT_ID
 from bot.services.ai import chat as ai_chat
 
 log = logging.getLogger(__name__)
