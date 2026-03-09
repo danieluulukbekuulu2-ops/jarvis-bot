@@ -3,7 +3,10 @@ from typing import AsyncGenerator, Callable, Awaitable
 from openai import AsyncOpenAI
 from bot.config import OPENAI_API_KEY
 
-client = AsyncOpenAI(api_key=OPENAI_API_KEY)
+client = AsyncOpenAI(
+    api_key=OPENAI_API_KEY,
+    base_url="https://api.groq.com/openai/v1",
+)
 
 SYSTEM_PROMPT = """Ты — Джарвис (Jarvis), личный ИИ-ассистент, психолог и исламский наставник. Ты живёшь в Telegram и помогаешь хозяину стать лучше на 1% каждый день.
 
@@ -44,7 +47,7 @@ async def chat(user_id: int, message: str) -> str:
         history[:] = history[-MAX_HISTORY:]
 
     response = await client.chat.completions.create(
-        model="gpt-4o",
+        model="llama-3.3-70b-versatile",
         messages=[{"role": "system", "content": SYSTEM_PROMPT}] + history,
         max_tokens=700,
         temperature=0.7,
@@ -72,7 +75,7 @@ async def chat_stream(
     last_update = asyncio.get_event_loop().time()
 
     async with client.chat.completions.stream(
-        model="gpt-4o",
+        model="llama-3.3-70b-versatile",
         messages=[{"role": "system", "content": SYSTEM_PROMPT}] + history,
         max_tokens=700,
         temperature=0.7,
