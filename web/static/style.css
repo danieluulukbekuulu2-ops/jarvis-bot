@@ -20,6 +20,8 @@
     --pink-dim: rgba(244,114,182,0.12);
     --gold:   #fbbf24;
     --gold-dim: rgba(251,191,36,0.12);
+    --teal:   #2dd4bf;
+    --teal-dim: rgba(45,212,191,0.12);
     --red:    #f87171;
     --radius: 18px;
     --radius-sm: 12px;
@@ -229,6 +231,7 @@ h2 { font-size: 15px; font-weight: 700; color: var(--text2); }
 .cat-mindset { background: var(--purple-dim); color: var(--purple); }
 .cat-disc    { background: var(--orange-dim); color: var(--orange); }
 .cat-skin    { background: var(--pink-dim);   color: var(--pink); }
+.cat-lux     { background: rgba(45,212,191,0.12); color: #2dd4bf; }
 
 /* ══ RESPONSIVE ══ */
 @media (max-width: 768px) {
