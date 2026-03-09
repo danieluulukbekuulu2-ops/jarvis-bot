@@ -3,36 +3,63 @@ import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from aiogram import Router, F
-from bot.config import WEB_URL
 from aiogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
 from web.database import get_habits, get_habit_log, toggle_habit, get_daily_score, get_streak
 
 router = Router()
 
 
+def progress_bar(done: int, total: int, width: int = 10) -> str:
+    pct = done / total if total else 0
+    filled = round(pct * width)
+    return "▓" * filled + "░" * (width - filled)
+
+
 def build_habits_keyboard(date_str: str) -> InlineKeyboardMarkup:
-    """Build inline keyboard with all habits for a given date."""
+    """Build inline keyboard with all habits for a given date, grouped by category."""
     habits = get_habits()
     log = get_habit_log(date_str)
 
+    # Group by category
+    cats: dict[str, list] = {}
+    for h in habits:
+        cats.setdefault(h["category"], []).append(h)
+
     buttons = []
     done_count = 0
-    for h in habits:
-        done = log.get(h["id"]) == 1
-        if done:
-            done_count += 1
-        mark = "✅" if done else "⬜"
+    for cat, hs in cats.items():
+        # Category header row (non-clickable)
+        cat_done = sum(1 for h in hs if log.get(h["id"]) == 1)
+        done_count += cat_done
+        bar = progress_bar(cat_done, len(hs), 8)
         buttons.append([InlineKeyboardButton(
-            text=f"{mark} {h['icon']} {h['name']}",
-            callback_data=f"ht:{h['id']}:{date_str}"
+            text=f"── {cat} [{bar}] {cat_done}/{len(hs)} ──",
+            callback_data="ht_noop"
         )])
+        # Habits in this category (2 per row if short names, else 1)
+        row = []
+        for h in hs:
+            done = log.get(h["id"]) == 1
+            mark = "✅" if done else "⬜"
+            btn = InlineKeyboardButton(
+                text=f"{mark} {h['icon']} {h['name']}",
+                callback_data=f"ht:{h['id']}:{date_str}"
+            )
+            row.append(btn)
+            if len(row) == 2:
+                buttons.append(row)
+                row = []
+        if row:
+            buttons.append(row)
 
     total = len(habits)
     pct = round(done_count / total * 100) if total else 0
-    # bottom row: score + open web
+    bar_total = progress_bar(done_count, total, 12)
     buttons.append([
-        InlineKeyboardButton(text=f"📊 {done_count}/{total} — {pct}%", callback_data="ht_noop"),
-        InlineKeyboardButton(text="🌐 Сайт", url=WEB_URL),
+        InlineKeyboardButton(
+            text=f"📊 {bar_total} {done_count}/{total} · {pct}%",
+            callback_data="ht_noop"
+        )
     ])
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 

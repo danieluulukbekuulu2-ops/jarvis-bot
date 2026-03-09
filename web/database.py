@@ -284,6 +284,22 @@ def init_db():
     conn.close()
 
 
+def get_total_good_days() -> int:
+    """Total distinct days where score >= 50%."""
+    conn = get_db()
+    total = conn.execute("SELECT COUNT(*) FROM habits WHERE active=1").fetchone()[0]
+    if total == 0:
+        conn.close()
+        return 0
+    half = total / 2.0
+    rows = conn.execute("""
+        SELECT date, COUNT(*) as cnt FROM habit_log
+        WHERE done=1 GROUP BY date HAVING cnt >= ?
+    """, (half,)).fetchall()
+    conn.close()
+    return len(rows)
+
+
 def get_health_profile() -> dict:
     conn = get_db()
     row = conn.execute("SELECT * FROM health_profile WHERE id=1").fetchone()

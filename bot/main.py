@@ -4,6 +4,7 @@ import os
 import uvicorn
 
 from aiogram import Bot, Dispatcher
+from aiogram.fsm.storage.memory import MemoryStorage
 from bot.config import TELEGRAM_BOT_TOKEN
 from bot.handlers.chat import router as chat_router
 from bot.handlers.tracker import router as tracker_router
@@ -24,7 +25,7 @@ async def run_web():
 
 async def run_bot():
     bot = Bot(token=TELEGRAM_BOT_TOKEN)
-    dp = Dispatcher()
+    dp = Dispatcher(storage=MemoryStorage())
     dp.include_router(inline_router)   # callbacks first
     dp.include_router(tracker_router)
     dp.include_router(chat_router)
