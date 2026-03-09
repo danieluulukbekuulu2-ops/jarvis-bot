@@ -3,68 +3,118 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>1% Лучше Каждый День</title>
+    <title>1% Лучше — Личный Планер</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
     <nav class="sidebar">
         <div class="logo">
             <span class="logo-icon">🌙</span>
-            <span class="logo-text">1% Лучше</span>
+            <div>
+                <div class="logo-text">1% Лучше</div>
+                <div class="logo-sub">Личный планер роста</div>
+            </div>
         </div>
         <ul class="nav-links">
-            <li><a href="#" data-tab="dashboard" class="active">📊 Главная</a></li>
-            <li><a href="#" data-tab="habits">✅ Привычки</a></li>
-            <li><a href="#" data-tab="books">📚 Книги</a></li>
-            <li><a href="#" data-tab="learning">🧠 Навыки</a></li>
-            <li><a href="#" data-tab="mood">💭 Состояние</a></li>
-            <li><a href="#" data-tab="guide">📖 Руководство</a></li>
+            <li><a href="#" data-tab="dashboard" class="active"><span class="nav-icon">📊</span><span class="nav-label">Главная</span></a></li>
+            <li><a href="#" data-tab="habits"><span class="nav-icon">✅</span><span class="nav-label">Привычки</span></a></li>
+            <li><a href="#" data-tab="books"><span class="nav-icon">📚</span><span class="nav-label">Книги</span></a></li>
+            <li><a href="#" data-tab="learning"><span class="nav-icon">🧠</span><span class="nav-label">Навыки</span></a></li>
+            <li><a href="#" data-tab="mood"><span class="nav-icon">💭</span><span class="nav-label">Состояние</span></a></li>
+            <li><a href="#" data-tab="guide"><span class="nav-icon">📖</span><span class="nav-label">Руководство</span></a></li>
         </ul>
-        <div class="nav-quote">
-            "Самые любимые дела перед Аллахом — постоянные, даже если малые"
-            <span class="quote-source">— Бухари, Муслим</span>
+        <div class="nav-footer">
+            <div class="nav-quote">
+                "Самые любимые дела перед Аллахом — постоянные, даже если малые"
+                <span class="quote-source">— Бухари, Муслим</span>
+            </div>
         </div>
     </nav>
 
     <main class="content">
-        <!-- ГЛАВНАЯ -->
-        <section id="tab-dashboard" class="tab-content active">
-            <h1>Ассаляму алейкум! 👋</h1>
-            <p class="subtitle" id="today-date"></p>
 
-            <div class="stats-grid">
-                <div class="stat-card green">
-                    <div class="stat-value" id="stat-score">0%</div>
-                    <div class="stat-label">Прогресс сегодня</div>
+        <!-- ══════════════ ГЛАВНАЯ ══════════════ -->
+        <section id="tab-dashboard" class="tab-content active">
+
+            <!-- Hero -->
+            <div class="dash-hero">
+                <div class="hero-left">
+                    <div class="hero-greeting" id="greet-text">Ассаляму алейкум!</div>
+                    <div class="hero-date" id="today-date"></div>
+                    <div class="level-badge" id="level-badge">⭐ Новичок · Уровень 1</div>
+                    <div class="xp-bar-wrap">
+                        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+                        <span class="xp-label" id="xp-label">0 / 7 дней до след. уровня</span>
+                    </div>
                 </div>
+                <div class="hero-ring">
+                    <svg viewBox="0 0 120 120" class="ring-svg">
+                        <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                        <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="50"
+                            stroke-dasharray="0 314" stroke-dashoffset="78.5"/>
+                    </svg>
+                    <div class="ring-center">
+                        <div class="ring-value" id="stat-score">0%</div>
+                        <div class="ring-sub">сегодня</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats row -->
+            <div class="stats-grid">
                 <div class="stat-card orange">
+                    <div class="stat-icon-wrap">🔥</div>
                     <div class="stat-value" id="stat-streak">0</div>
-                    <div class="stat-label">Дней подряд 🔥</div>
+                    <div class="stat-label">Дней подряд</div>
                 </div>
                 <div class="stat-card blue">
+                    <div class="stat-icon-wrap">📅</div>
+                    <div class="stat-value" id="stat-week-avg">0%</div>
+                    <div class="stat-label">Среднее за неделю</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon-wrap">📚</div>
                     <div class="stat-value" id="stat-books">0</div>
                     <div class="stat-label">Книг читаю</div>
                 </div>
-                <div class="stat-card purple">
+                <div class="stat-card pink">
+                    <div class="stat-icon-wrap">🧠</div>
                     <div class="stat-value" id="stat-skills">0</div>
                     <div class="stat-label">Навыков учу</div>
                 </div>
             </div>
 
-            <div class="chart-container">
-                <h2>Прогресс — последние 30 дней</h2>
+            <!-- Category breakdown -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Прогресс по категориям</h2>
+                    <span class="panel-badge" id="cat-date-label"></span>
+                </div>
+                <div id="category-breakdown" class="cat-breakdown"></div>
+            </div>
+
+            <!-- Chart -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>График — последние 30 дней</h2>
+                </div>
                 <canvas id="chart-30d" height="200"></canvas>
             </div>
 
-            <div class="quick-habits">
-                <h2>Привычки на сегодня</h2>
+            <!-- Quick habits -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Привычки на сегодня</h2>
+                    <span class="panel-hint">Нажми чтобы отметить</span>
+                </div>
                 <div id="dashboard-habits"></div>
             </div>
+
         </section>
 
-        <!-- ПРИВЫЧКИ -->
+        <!-- ══════════════ ПРИВЫЧКИ ══════════════ -->
         <section id="tab-habits" class="tab-content">
             <div class="tab-header">
                 <h1>✅ Трекер привычек</h1>
@@ -74,8 +124,8 @@
                     <button id="next-day" class="btn-icon">→</button>
                 </div>
             </div>
-            <div class="score-bar-container">
-                <div class="score-bar">
+            <div class="score-bar-wrap">
+                <div class="score-bar-container">
                     <div class="score-bar-fill" id="score-bar-fill"></div>
                 </div>
                 <span class="score-text" id="score-text">0%</span>
@@ -84,7 +134,7 @@
             <div id="habits-list" class="habits-list"></div>
         </section>
 
-        <!-- КНИГИ -->
+        <!-- ══════════════ КНИГИ ══════════════ -->
         <section id="tab-books" class="tab-content">
             <div class="tab-header">
                 <h1>📚 Трекер чтения</h1>
@@ -102,7 +152,7 @@
             <div id="books-list" class="books-grid"></div>
         </section>
 
-        <!-- НАВЫКИ -->
+        <!-- ══════════════ НАВЫКИ ══════════════ -->
         <section id="tab-learning" class="tab-content">
             <div class="tab-header">
                 <h1>🧠 Обучение навыкам</h1>
@@ -120,7 +170,7 @@
             <div id="learning-list" class="learning-grid"></div>
         </section>
 
-        <!-- СОСТОЯНИЕ -->
+        <!-- ══════════════ СОСТОЯНИЕ ══════════════ -->
         <section id="tab-mood" class="tab-content">
             <h1>💭 Настроение и энергия</h1>
             <p class="subtitle" id="mood-date-label"></p>
@@ -140,17 +190,18 @@
                 <button class="btn-primary" onclick="saveMood()">Сохранить</button>
             </div>
         </section>
-    </main>
 
-        <!-- РУКОВОДСТВО -->
+        <!-- ══════════════ РУКОВОДСТВО ══════════════ -->
         <section id="tab-guide" class="tab-content">
             <h1>📖 Руководство</h1>
             <p class="subtitle">Пошаговые инструкции по каждой привычке. Читай, учись, делай.</p>
-            <input type="text" class="guide-search" id="guide-search" placeholder="Поиск по руководству...">
+            <input type="text" class="guide-search" id="guide-search" placeholder="🔍 Поиск по руководству...">
             <div id="guide-content"></div>
         </section>
 
-    <!-- МОДАЛ: Описание привычки -->
+    </main>
+
+    <!-- ══════════════ МОДАЛ: Привычка ══════════════ -->
     <div id="habit-modal" class="modal-overlay hidden" onclick="closeModal(event)">
         <div class="modal">
             <button class="modal-close" onclick="closeHabitModal()">✕</button>
@@ -159,7 +210,7 @@
             <p class="modal-desc" id="modal-desc"></p>
             <div class="modal-tip" id="modal-tip"></div>
             <div id="modal-workout" class="modal-workout hidden">
-                <div class="workout-header">💪 Тренировка на сегодня</div>
+                <div class="workout-header">💪 Тренировка на сегодня (ИИ)</div>
                 <div id="workout-text" class="workout-text">Загружаю персональный план...</div>
             </div>
         </div>

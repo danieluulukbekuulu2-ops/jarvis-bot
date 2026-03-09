@@ -2,6 +2,28 @@ const API = '';
 let currentDate = new Date();
 let habits = [];
 
+// ── Level system ──
+const LEVELS = [
+    { min: 0,  max: 6,  name: "Новичок",       icon: "⭐" },
+    { min: 7,  max: 20, name: "Практикующий",  icon: "⭐⭐" },
+    { min: 21, max: 40, name: "Стойкий",        icon: "⭐⭐⭐" },
+    { min: 41, max: 66, name: "Воин",           icon: "🏆" },
+    { min: 67, max: Infinity, name: "Легенда",  icon: "👑" },
+];
+function getLevel(streak) {
+    return LEVELS.find(l => streak >= l.min && streak <= l.max) || LEVELS[0];
+}
+
+// Category accent colors
+const CAT_COLORS = {
+    "Дин":       "#fbbf24",
+    "Здоровье":  "#4ade80",
+    "Развитие":  "#60a5fa",
+    "Мышление":  "#c084fc",
+    "Дисциплина":"#fb923c",
+    "Кожа":      "#f472b6",
+};
+
 // ── Navigation ──
 document.querySelectorAll('.nav-links a').forEach(link => {
     link.addEventListener('click', e => {
@@ -36,17 +58,81 @@ async function post(path, data) {
 // ── Dashboard ──
 async function loadDashboard() {
     document.getElementById('today-date').textContent = formatDate(new Date());
+    document.getElementById('cat-date-label').textContent = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+
     const [stats, books, learning] = await Promise.all([
         api('/api/stats'), api('/api/books'), api('/api/learning')
     ]);
 
-    document.getElementById('stat-score').textContent = stats.today_score + '%';
-    document.getElementById('stat-streak').textContent = stats.streak;
+    // Score ring
+    const score = stats.today_score;
+    const circ = 2 * Math.PI * 50; // 314.16
+    const filled = (score / 100) * circ;
+    const ring = document.getElementById('ring-fill');
+    ring.setAttribute('stroke-dasharray', `${filled.toFixed(1)} ${(circ - filled).toFixed(1)}`);
+    // Color by score
+    ring.style.stroke = score >= 70 ? '#4ade80' : score >= 40 ? '#fbbf24' : '#f87171';
+    document.getElementById('stat-score').textContent = score + '%';
+
+    // Streak + level
+    const streak = stats.streak;
+    document.getElementById('stat-streak').textContent = streak;
+    const lvl = getLevel(streak);
+    document.getElementById('level-badge').textContent = `${lvl.icon} ${lvl.name} · Уровень ${LEVELS.indexOf(lvl) + 1}`;
+
+    // XP bar: progress within current level
+    const nextLvl = LEVELS[Math.min(LEVELS.indexOf(lvl) + 1, LEVELS.length - 1)];
+    const xpCurrent = streak - lvl.min;
+    const xpNeeded = lvl === nextLvl ? 1 : nextLvl.min - lvl.min;
+    const xpPct = Math.min((xpCurrent / xpNeeded) * 100, 100);
+    document.getElementById('xp-fill').style.width = xpPct + '%';
+    const remaining = Math.max(nextLvl.min - streak, 0);
+    document.getElementById('xp-label').textContent = remaining > 0
+        ? `${remaining} дней до "${nextLvl.name}"`
+        : 'Максимальный уровень!';
+
+    // Week average
+    const weekScores = stats.scores_30d.slice(-7);
+    const weekAvg = weekScores.length ? Math.round(weekScores.reduce((s, d) => s + d.score, 0) / weekScores.length) : 0;
+    document.getElementById('stat-week-avg').textContent = weekAvg + '%';
+
     document.getElementById('stat-books').textContent = books.filter(b => b.status === 'reading').length;
     document.getElementById('stat-skills').textContent = learning.length;
 
     drawChart(stats.scores_30d);
     await loadDashboardHabits();
+    loadCategoryBreakdown();
+}
+
+async function loadCategoryBreakdown() {
+    const today = dateStr(new Date());
+    const [allHabits, log] = await Promise.all([api('/api/habits'), api('/api/habits/log/' + today)]);
+
+    // Group by category
+    const cats = {};
+    allHabits.forEach(h => {
+        if (!cats[h.category]) cats[h.category] = { total: 0, done: 0 };
+        cats[h.category].total++;
+        if (log[h.id] === 1) cats[h.category].done++;
+    });
+
+    const container = document.getElementById('category-breakdown');
+    container.innerHTML = '';
+    Object.entries(cats).forEach(([cat, data]) => {
+        const pct = data.total > 0 ? Math.round(data.done / data.total * 100) : 0;
+        const color = CAT_COLORS[cat] || '#888';
+        const row = document.createElement('div');
+        row.className = 'cat-row';
+        row.innerHTML = `
+            <div class="cat-name">${cat}</div>
+            <div class="cat-bar-bg">
+                <div class="cat-bar-fill" style="width:${pct}%;background:${color}"></div>
+            </div>
+            <div class="cat-pct" style="color:${color}">${pct}%</div>
+            <div class="cat-count">${data.done}/${data.total}</div>
+        `;
+        container.appendChild(row);
+    });
 }
 
 function drawChart(data) {
@@ -574,6 +660,44 @@ const GUIDE_DATA = [
           "Аллах отвечает на дуа в этот час. <b>Не трать его на телефон.</b>",
         ],
         tip: "Это самое продуктивное время в сутках. Пока все спят — ты растёшь. Через месяц это станет лучшей частью твоего дня.",
+      },
+    ]
+  },
+  {
+    cat: "Уход за кожей", catClass: "cat-skin",
+    items: [
+      {
+        icon: "🧴", title: "Утренний уход — пошаговый ритуал",
+        steps: [
+          "<b>Шаг 1 — Умывание:</b> вода комнатной температуры, мягкая пенка или гель (без мыла). Массируй 30-40 секунд подушечками пальцев. Не три — именно массируй. Промокни полотенцем.",
+          "<b>Шаг 2 — Тоник/эссенция (опционально):</b> если есть — наноси ватным диском или ладонями сразу после умывания. Готовит кожу к крему.",
+          "<b>Шаг 3 — Сыворотка (опционально):</b> 2-3 капли, лёгкими вбивающими движениями. Нацелена на конкретную проблему (акне, тусклость, пятна).",
+          "<b>Шаг 4 — Увлажняющий крем:</b> наноси на ещё чуть влажную кожу (30 сек после умывания). Утром — лёгкий гель/флюид. Немного, без втирания.",
+          "<b>Шаг 5 — SPF 30-50:</b> ОБЯЗАТЕЛЬНО, каждый день. Последний шаг. Подожди 2-3 минуты перед макияжем. Без SPF — весь остальной уход почти бессмысленен.",
+        ],
+        tip: "Утренний уход занимает 3-4 минуты. Выполняй пока закипает чайник. Последовательность важна: от лёгкого к плотному.",
+      },
+      {
+        icon: "🌙", title: "Вечерний уход — восстановление ночью",
+        steps: [
+          "<b>Шаг 1 — Первое очищение:</b> если был SPF/макияж — сначала масло или мицеллярная вода. Это растворяет жирорастворимые загрязнения.",
+          "<b>Шаг 2 — Второе очищение:</b> мягкая пенка 60 секунд. Массируй. Смой. Это самый важный шаг — кожа восстанавливается только на чистой поверхности.",
+          "<b>Шаг 3 — Активные ингредиенты (вечером):</b> ретинол, кислоты (BHA/AHA), ниацинамид. Используй только вечером — утром они не работают или дают раздражение.",
+          "<b>Шаг 4 — Увлажнение:</b> вечером можно плотнее — ночной крем или гель. Кожа активно регенерирует во сне (23:00 - 03:00 — пик восстановления).",
+          "<b>Бонус — масло/бальзам для губ:</b> наноси перед сном. За ночь губы восстанавливаются.",
+        ],
+        tip: "Никогда не засыпай с SPF и загрязнениями на лице — это ускоряет старение. Вечерний уход = инвестиция в молодость кожи.",
+      },
+      {
+        icon: "💧", title: "Еженедельный уход — глубокое обновление",
+        steps: [
+          "<b>1-2 раза в неделю — пилинг/скраб:</b> удаляет отмершие клетки. Химический пилинг (кислоты) мягче и эффективнее физического. BHA — для жирной кожи. AHA — для тусклой и сухой.",
+          "<b>1-2 раза в неделю — маска:</b> глиняная маска очищает поры жирной кожи. Тканевая маска — увлажняет. Выбирай по типу кожи.",
+          "<b>Питание и кожа:</b> сахар, молочка, жирное = воспаления и акне у многих людей. Вода 2л/день = естественное увлажнение. Омега-3 (рыба, грецкий орех) = здоровый барьер кожи.",
+          "<b>Сон и кожа:</b> меньше 6 часов = тёмные круги, тусклость, замедленное заживление прыщей. Сон до 23:00 критичен — пик выработки гормона роста и регенерации.",
+          "<b>Стресс и кожа:</b> кортизол = воспаления, акне, экзема. Намаз, дуа, прогулки — это не просто духовное, это и уход за кожей через снижение кортизола.",
+        ],
+        tip: "Лучшие продукты для кожи: ниацинамид (пятна/поры), ретинол (морщины/текстура), SPF (защита), увлажнение (барьер). Не нужно 20 продуктов — нужны правильные 4-5.",
       },
     ]
   },
